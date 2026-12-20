@@ -53,6 +53,18 @@ public class CommandeService {
         return versResponse(c);
     }
 
+    @Transactional
+    public CommandeResponse valider(Integer id) {
+        Commande c = commandeRepository.findById(id)
+                .orElseThrow(() -> new RessourceIntrouvableException("Commande " + id + " introuvable"));
+
+        if (!"EN_ATTENTE".equals(c.getStatut())) {
+            throw new RegleMetierException("La commande " + id + " est déjà " + c.getStatut());
+        }
+
+        c.setStatut("VALIDEE");
+        return versResponse(c);
+    }
     private CommandeResponse versResponse(Commande c) {
         LigneCommande ligne = c.getLignes().get(0);
         return new CommandeResponse(c.getId(), c.getClient().getNom(), ligne.getProduit().getNom(),

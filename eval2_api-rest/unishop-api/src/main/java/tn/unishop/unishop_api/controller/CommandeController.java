@@ -23,6 +23,12 @@ public class CommandeController {
         return commandeService.passerCommande(req);
     }
 
+    
     @GetMapping("/{id}")
     public CommandeResponse trouver(@PathVariable Integer id) { return commandeService.trouver(id); }
+    
+    @PutMapping("/{id}/valider")
+    public CommandeResponse valider(@PathVariable Integer id) {
+        return commandeService.valider(id);
+    }
 }
