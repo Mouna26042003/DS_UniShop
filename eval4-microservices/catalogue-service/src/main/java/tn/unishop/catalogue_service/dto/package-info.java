@@ -1,0 +1,1 @@
+package tn.unishop.catalogue_service.dto;

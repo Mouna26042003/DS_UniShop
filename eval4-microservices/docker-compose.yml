@@ -1,0 +1,46 @@
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: unishop-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./mysql-init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      retries: 20
+
+  catalogue-service:
+    build: ./catalogue-service
+    container_name: catalogue-service
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/catalogue_db?useSSL=false&serverTimezone=Africa/Tunis&allowPublicKeyRetrieval=true"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  commande-service:
+    build: ./commande-service
+    container_name: commande-service
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/commande_db?useSSL=false&serverTimezone=Africa/Tunis&allowPublicKeyRetrieval=true"
+      CATALOGUE_URL: "http://catalogue-service:8091/api"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    environment:
+      CATALOGUE_URI: "http://catalogue-service:8091"
+      COMMANDE_URI: "http://commande-service:8092"
+    ports:
+      - "8090:8090"
+    depends_on:
+      - catalogue-service
+      - commande-service

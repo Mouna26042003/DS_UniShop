@@ -1,0 +1,8 @@
+package tn.unishop.commande_service.dto;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+public record CommandeResponse(Integer commandeId, String nomClient, String produit,
+        Integer quantite, BigDecimal montantTotal,
+        String statut, LocalDateTime dateCommande) { }
